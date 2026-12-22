@@ -770,6 +770,20 @@ export default function App() {
   const [demoRole, setDemoRole] = useState(savedDemoRole)
   const [route, setRoute] = useState(window.location.pathname.replace(/\/$/, '') || '/')
   const [products, setProducts] = useState(initialProducts)
+  useEffect(() => {
+    Promise.all([fetch('/api/produits').then(r => r.json()), fetch('/api/variantes').then(r => r.json())])
+      .then(([rows, vars]: [any[], any[]]) => setProducts(rows.map(p => {
+        const v = vars.filter(x => x.produit_id === p.id)
+        const cat = String(p.categorie ?? '')
+        return {
+          ref: p.reference, name: p.nom, category: cat.charAt(0).toUpperCase() + cat.slice(1),
+          dimensions: v.map(x => x.dimensions).filter(Boolean).join(', '),
+          finish: v.map(x => x.finition).filter(Boolean).join(', '),
+          made: p.mode_obtention !== 'achete', delay: p.delai_production_jours ?? 0, price: Number(p.prix_ht),
+        }
+      })))
+      .catch(err => console.error('API produits', err))
+  }, [])
   const [stock, setStock] = useState(stockSeed)
   const [quotes, setQuotes] = useState(quoteSeed)
   const [sales, setSales] = useState(customerSales)
@@ -1060,6 +1074,11 @@ export default function App() {
       </form>
     </Modal>}
     {overlay?.type === 'nouveau' && <NewProduct products={products} close={close} save={p => {
+      fetch('/api/produits', {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reference: p.ref, nom: p.name, categorie: p.category.toLowerCase(), prix_ht: p.price, delai_production_jours: p.delay, ...(p.made ? {} : { mode_obtention: 'achete' }) }),
+      }).then(r => { if (!r.ok) setNotice(`Erreur API : ${r.status}`) })
       setProducts([...products, p])
       setStock(current => [...current, { id: `NOUVEAU-${p.ref}`, productRef: p.ref, name: p.name, variant: [p.dimensions, p.finish].filter(Boolean).join(' · '), category: p.category, available: 0, reserved: 0, threshold: 0, inbound: [] }])
       setCategory('Tous'); setTab(false); setSearch(''); setQuery(''); close(); setNotice(`Article ${p.ref} ajouté pour cette session.`)
