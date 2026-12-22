@@ -785,6 +785,24 @@ export default function App() {
       .catch(err => console.error('API produits', err))
   }, [])
   const [stock, setStock] = useState(stockSeed)
+  useEffect(() => {
+    Promise.all([fetch('/api/matieres').then(r => r.json()), fetch('/api/stocks').then(r => r.json())])
+      .then(([mats, rows]: [any[], any[]]) => setStock(current => {
+        const next = [...current]
+        for (const m of mats) {
+          const st = rows.find(x => x.type_article === 'matiere' && x.article_id === m.id)
+          const old = next.find(x => x.id === m.code)
+          const item: StockItem = {
+            id: m.code, name: m.nom, variant: old?.variant ?? 'Matière', category: old?.category ?? 'Matière', unit: m.unite,
+            available: Number(st?.quantite_disponible ?? 0), reserved: Number(st?.quantite_reservee ?? 0),
+            threshold: Number(m.seuil_alerte ?? 0), inbound: old?.inbound ?? [],
+          }
+          if (old) next[next.indexOf(old)] = item; else next.push(item)
+        }
+        return next
+      }))
+      .catch(err => console.error('API stocks', err))
+  }, [])
   const [quotes, setQuotes] = useState(quoteSeed)
   const [sales, setSales] = useState(customerSales)
   const [invoices, setInvoices] = useState(invoiceSeed)
