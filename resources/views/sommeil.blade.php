@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SOMMEIL-ERP — Pilotage Atelier</title>
+    @viteReactRefresh
+    @vite('resources/js/sommeil/main.tsx')
+</head>
+<body>
+    <div id="root"></div>
+</body>
+</html>
