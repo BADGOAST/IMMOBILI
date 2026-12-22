@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
     plugins: [
-        laravel({ input: ['resources/js/sommeil/main.tsx'], refresh: true }),
+        laravel({ input: ['resources/js/sommeil/main.jsx'], refresh: true }),
         react(),
         tailwindcss(),
     ],
