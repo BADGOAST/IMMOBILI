@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>SOMMEIL-ERP — Pilotage Atelier</title>
     @viteReactRefresh
-    @vite('resources/js/sommeil/main.tsx')
+    @vite('resources/js/sommeil/main.jsx')
 </head>
 <body>
     <div id="root"></div>
